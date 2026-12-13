@@ -391,6 +391,8 @@ export function installFetchSSRFProtection(): void {
       agent.destroy().catch(() => {});
       throw err;
     }
+  };
+}
 
 // 兼容别名
 export const installConnectionSSRFProtection = installFetchSSRFProtection;
