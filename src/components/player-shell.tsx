@@ -1006,6 +1006,8 @@ export function PlayerShell({
       }
       document.removeEventListener('keydown', shortcuts);
       document.removeEventListener('visibilitychange', saveOnHide);
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      window.screen?.orientation?.unlock?.();
       volumeBoostRef.current?.dispose();
       volumeBoostRef.current = null;
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
