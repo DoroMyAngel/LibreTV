@@ -637,7 +637,9 @@ export function PlayerShell({
     // 移动端原生全屏时请求横屏；退出全屏后解除方向锁定。
     // 浏览器/设备不支持 Screen Orientation API 或不允许锁定时，保持默认行为。
     const syncFullscreenOrientation = (isFullscreen: boolean) => {
-      const orientation = window.screen?.orientation;
+      const orientation = window.screen?.orientation as (ScreenOrientation & {
+        lock?: (value: 'landscape') => Promise<void>;
+      }) | undefined;
       if (!orientation) return;
       if (isFullscreen && typeof orientation.lock === 'function') {
         void orientation.lock('landscape').catch(() => {
