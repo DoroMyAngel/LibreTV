@@ -634,6 +634,27 @@ export function PlayerShell({
       });
     });
 
+    // 移动端原生全屏时请求横屏；退出全屏后解除方向锁定。
+    // 浏览器/设备不支持 Screen Orientation API 或不允许锁定时，保持默认行为。
+    const syncFullscreenOrientation = (isFullscreen: boolean) => {
+      const orientation = window.screen?.orientation;
+      if (!orientation) return;
+      if (isFullscreen && typeof orientation.lock === 'function') {
+        void orientation.lock('landscape').catch(() => {
+          // iOS Safari 等环境可能不支持方向锁定，不影响正常全屏播放。
+        });
+      } else if (!isFullscreen && typeof orientation.unlock === 'function') {
+        orientation.unlock();
+      }
+    };
+    const onFullscreenChange = () => {
+      syncFullscreenOrientation(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    art.on('fullscreen', (isFullscreen: boolean) => {
+      syncFullscreenOrientation(isFullscreen);
+    });
+
     // 进度条区间可视化：初始渲染一次，换集 duration 变化时重绘
     renderSkipMarks();
     art.on('video:durationchange', renderSkipMarks);
